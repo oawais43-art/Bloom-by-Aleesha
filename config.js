@@ -1,6 +1,5 @@
-// Paste the two values from Supabase > Project Settings > API.
-// The anon key is meant to be public; your data is protected by the security rules in schema.sql.
+// Bloom by Aleesha - Supabase Configuration
 window.CFG = {
-  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-SUPABASE_ANON_KEY: "YOUR-ANON-PUBLIC-KEY"
+  SUPABASE_URL: "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE",
+  SUPABASE_ANON_KEY: "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE"
 };
