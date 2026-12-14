@@ -1,5 +1,5 @@
 // Bloom by Aleesha - Supabase Configuration
 window.CFG = {
-  SUPABASE_URL: "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE",
-  SUPABASE_ANON_KEY: "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE"
+  SUPABASE_URL: "sb_secret_NtltPTtUAc2YyO3aY_8ngw_gLJJYWOt"
+  SUPABASE_ANON_KEY: "sb_publishable_MY875EuqKAnJiS4rHVmEIQ_dQph9yB0"
 };
