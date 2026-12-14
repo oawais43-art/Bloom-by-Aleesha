@@ -73,7 +73,7 @@ footer{background:var(--ink);color:#e9dbe6;margin-top:40px}footer .wrap{display:
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+let sb;
 let S={},P=[],RV=[],cart=ls.get('cart',[]),wish=ls.get('wish',[]),sel={},CK=null,T;
 const money=n=>(S.currency||'Rs')+' '+Number(n).toLocaleString();
 const price=p=>p.sale_price!=null&&+p.sale_price<+p.price?+p.sale_price:+p.price;
@@ -85,9 +85,21 @@ const grid=(t,l,more=1)=>l.length?`<section class="wrap"><div class="sh"><h2>${t
 
 async function init(){
   try{
-    const [s,p,r]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('reviews').select('*').eq('visible',true).order('created_at',{ascending:false}).limit(9)]);
-    if(s.error)throw s.error;if(p.error)throw p.error;S=s.data;P=p.data;RV=r.data||[];
-  }catch(e){$('#app').innerHTML='<div class="wrap"><h2>The store is not connected yet</h2><p>Add your Supabase details to config.js and run schema.sql. See README.md.</p></div>';return}
+    if(typeof supabase==='undefined') throw new Error('Supabase library did not load. Check internet/CDN connection.');
+    if(!window.CFG || !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) throw new Error('config.js is missing SUPABASE_URL or SUPABASE_ANON_KEY.');
+    sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+    const request=Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('reviews').select('*').eq('visible',true).order('created_at',{ascending:false}).limit(9)]);
+    const [s,p,r]=await Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase request timed out after 15 seconds. Check internet, project URL and Supabase status.')),15000))]);
+    if(s.error)throw s.error;
+    if(p.error)throw p.error;
+    if(r.error)throw r.error;
+    S=s.data;P=p.data;RV=r.data||[];
+  }catch(e){
+    const details=[e?.message,e?.code,e?.details,e?.hint].filter(Boolean).map(esc).join('<br>')||'Unknown error';
+    $('#app').innerHTML=`<div class="wrap"><h2>The store is not connected yet</h2><p>Supabase returned this error:</p><div style="margin-top:14px;padding:14px;background:#F3E4EE;border:1px solid #E6D9E3;border-radius:10px;overflow-wrap:anywhere"><b>${details}</b></div><p style="margin-top:14px">Share this error message so we can fix the exact issue. Do not share your API keys.</p></div>`;
+    console.error('ALISHA STORE Supabase connection error:',e);
+    return;
+  }
   brand();route();
 }
 function brand(){
